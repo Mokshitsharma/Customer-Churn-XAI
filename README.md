@@ -9,6 +9,13 @@
 
 </div>
 
+<!-- headline -->
+- **ROC-AUC 0.84** and **79.9% accuracy** on held-out customers (7,043-customer Telco dataset)
+- Every prediction explained with SHAP and turned into a retention action
+
+[**Live demo**](https://customer-churn-explanation.streamlit.app/) · [**Research notes**](docs/RESEARCH_NOTES.md)
+<!-- /headline -->
+
 ## ✨ Highlights
 
 - XGBoost scores each customer's churn risk
@@ -63,8 +70,8 @@ Built an **Explainable + Actionable AI system** that:
 ---
 
 ## 📈 Project Metrics
-- Accuracy: ~80–85%
-- ROC-AUC: ~0.85+
+- Accuracy: 79.9% on a stratified 20% test split (79.5% in 5-fold cross-validation)
+- ROC-AUC: 0.837 on the test split (0.839 in 5-fold cross-validation)
 - Handles class imbalance via stratified split
 - Real-time inference with explanations
 
@@ -131,15 +138,6 @@ customer-churn-xai/
 - Suggest actions (what to do)
 - Interactive UI
 - Per-customer analysis
-
----
-
-## 🚀 Future Improvements
-- Batch prediction via CSV upload
-- Real-time API (FastAPI)
-- Deployment (Docker / Cloud)
-- Advanced recommendation engine
-- What-if simulation dashboard
 
 ---
 
