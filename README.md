@@ -1,5 +1,29 @@
-# Customer Churn Prediction with Explainable & Actionable AI
+<!-- readme-refresh 2026-11 -->
+<div align="center">
 
+# 🔍 Customer Churn with Explainable AI
+
+**Predicts who will churn, explains why and suggests what to do**
+
+<img src="https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python" /> <img src="https://img.shields.io/badge/XGBoost-189FDD?style=for-the-badge" alt="XGBoost" /> <img src="https://img.shields.io/badge/SHAP-0B1628?style=for-the-badge" alt="SHAP" /> <img src="https://img.shields.io/badge/scikit--learn-F7931E?style=for-the-badge&logo=scikitlearn&logoColor=white" alt="scikit-learn" /> <img src="https://img.shields.io/badge/Streamlit-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white" alt="Streamlit" />
+
+</div>
+
+<!-- headline -->
+- **ROC-AUC 0.84** and **79.9% accuracy** on held-out customers (7,043-customer Telco dataset)
+- Every prediction explained with SHAP and turned into a retention action
+
+[**Live demo**](https://customer-churn-explanation.streamlit.app/) · [**Research notes**](docs/RESEARCH_NOTES.md)
+<!-- /headline -->
+
+## ✨ Highlights
+
+- XGBoost scores each customer's churn risk
+- SHAP TreeExplainer finds each customer's reasons
+- Reasons become plain-language retention actions
+- [Live demo](https://customer-churn-explanation.streamlit.app/)
+
+<!-- body -->
 ## 🚀 Overview
 This project predicts customer churn using machine learning and explains predictions using SHAP. It goes beyond prediction by providing **human-readable reasons and actionable business suggestions** to reduce churn.
 
@@ -46,8 +70,8 @@ Built an **Explainable + Actionable AI system** that:
 ---
 
 ## 📈 Project Metrics
-- Accuracy: ~80–85%
-- ROC-AUC: ~0.85+
+- Accuracy: 79.9% on a stratified 20% test split (79.5% in 5-fold cross-validation)
+- ROC-AUC: 0.837 on the test split (0.839 in 5-fold cross-validation)
 - Handles class imbalance via stratified split
 - Real-time inference with explanations
 
@@ -88,7 +112,6 @@ customer-churn-xai/
 ├── main.py
 └── requirements.txt
 
-
 ---
 
 ## ⚙️ System Architecture
@@ -118,15 +141,6 @@ customer-churn-xai/
 
 ---
 
-## 🚀 Future Improvements
-- Batch prediction via CSV upload
-- Real-time API (FastAPI)
-- Deployment (Docker / Cloud)
-- Advanced recommendation engine
-- What-if simulation dashboard
-
----
-
 ## 💪 Why This Project is Strong
 - Combines ML + Explainability + Business impact
 - Moves beyond prediction → decision-making
@@ -141,3 +155,7 @@ customer-churn-xai/
 pip install -r requirements.txt
 python main.py
 streamlit run app.py
+
+---
+
+<div align="center"><sub>Built by <a href="https://github.com/Mokshitsharma">Mokshit Sharma</a> · <a href="https://mokshitsharma27.vercel.app/">Portfolio</a> · <a href="https://www.linkedin.com/in/mokshit-sharma-75b5ab305">LinkedIn</a></sub></div>
