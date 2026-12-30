@@ -223,6 +223,15 @@ def segments(X: pd.DataFrame, y: np.ndarray, p: np.ndarray) -> list[dict]:
     return rows
 
 
+def label_check(tx: pd.DataFrame, F: pd.DataFrame, y: np.ndarray) -> dict:
+    """Read after scoring only: how many customers that Kaggle calls churned did pay during the scored month?"""
+    first, last = month_bounds(FINAL["score"])
+    paid = F.index.isin(tx.loc[tx["day"].between(first, last) & (tx["is_cancel"] == 0), "u"])
+    ahead = (F["days_to_expiry"] > 31).to_numpy()
+    return {"churned_but_paid_in_the_month": int((y * paid).sum()), "churned_but_already_paid_past_the_month": int((y * ahead).sum()),
+            "churned_and_either": int((y * (paid | ahead)).sum())}
+
+
 def final() -> None:
     settings = json.loads(SETTINGS.read_text())
     tx, members = load("payments"), load("members")
@@ -233,9 +242,15 @@ def final() -> None:
     line = Logistic(settings["logistic_regression"]["C"]).fit(X, y)
     say("models ready, scoring the final month")
     F, truth = scored_rows(tx, members, FINAL)
+    past = tx[tx["day"] < month_bounds(FINAL["score"])[0]]
+    unchanged = F.equals(features(past, members, F.index.to_numpy(), month_bounds(FINAL["score"])[0] - 1))
+    if not unchanged:
+        sys.exit("Leakage: the features change when later payments are removed")
     table = xgb.DMatrix(F)
     p = {"xgboost": model.predict(table), "logistic_regression": line.predict(F), "app_settings": shipped.predict(table)}
     result = compare(truth, p)
+    usual = ~(F["days_to_expiry"] > 31).to_numpy()
+    without_ahead = compare(truth[usual], {n: v[usual] for n, v in p.items()}, rounds=200)
     alone = {c: auc(truth, F[c].fillna(F[c].median()).to_numpy()) for c in F}
     alone = sorted(((c, max(a, 1 - a)) for c, a in alone.items()), key=lambda x: -x[1])[:10]
     score = result["scores"]["xgboost"]["roc_auc"]["value"]
@@ -243,11 +258,16 @@ def final() -> None:
     gain = model.get_score(importance_type="total_gain")
     result = {
         "final": {"month": FINAL["score"], "customers": len(truth), "churned": int(truth.sum()), "train": counts},
-        "targets": {"roc_auc_at_least_0.80": score >= TARGETS["roc_auc"],
-                    "better_than_logistic_regression": low > TARGETS["difference_low"],
-                    "above_0.95_so_check_for_leakage": score > TARGETS["suspicious_roc_auc"]},
+        "targets": {"roc_auc_at_least_0.80": bool(score >= TARGETS["roc_auc"]),
+                    "better_than_logistic_regression": bool(low > TARGETS["difference_low"]),
+                    "above_0.95_so_check_for_leakage": bool(score > TARGETS["suspicious_roc_auc"])},
         **result, "calibration": {n: calibration(truth, v) for n, v in p.items()},
         "segments": segments(F, truth, p["xgboost"]),
+        "features_unchanged_without_later_payments": unchanged,
+        "label_check": label_check(tx, F, truth),
+        "extra_without_customers_who_paid_ahead": {
+            "customers": int(usual.sum()), "roc_auc": {n: v["roc_auc"] for n, v in without_ahead["scores"].items()},
+            "roc_auc_difference": without_ahead["differences"]["xgboost - logistic_regression"]["roc_auc"]},
         "best_single_features_roc_auc": dict(alone),
         "share_of_gain": {k: v / sum(gain.values()) for k, v in sorted(gain.items(), key=lambda x: -x[1])[:12]},
     }

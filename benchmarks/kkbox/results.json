@@ -1,0 +1,582 @@
+{
+  "final": {
+    "month": 201703,
+    "customers": 970960,
+    "churned": 87330,
+    "train": [
+      {
+        "month": 201611,
+        "customers": 1000052,
+        "outcome_known": 996231,
+        "broken_expiry_days": [],
+        "used": 996231,
+        "churned": 94221
+      },
+      {
+        "month": 201612,
+        "customers": 991108,
+        "outcome_known": 983193,
+        "broken_expiry_days": [
+          5
+        ],
+        "used": 952299,
+        "churned": 63419
+      },
+      {
+        "month": 201701,
+        "customers": 977500,
+        "outcome_known": 765325,
+        "broken_expiry_days": [],
+        "used": 765325,
+        "churned": 48977
+      }
+    ]
+  },
+  "targets": {
+    "roc_auc_at_least_0.80": true,
+    "better_than_logistic_regression": true,
+    "above_0.95_so_check_for_leakage": false
+  },
+  "scores": {
+    "xgboost": {
+      "roc_auc": {
+        "value": 0.8342363700608376,
+        "low": 0.8325923653795444,
+        "high": 0.8358239417605897
+      },
+      "pr_auc": {
+        "value": 0.4723042540265487,
+        "low": 0.4687241395373961,
+        "high": 0.4758376749078247
+      },
+      "recall_top_10pct": {
+        "value": 0.5630711095843353,
+        "low": 0.5600001190634932,
+        "high": 0.5659107294488019
+      },
+      "precision_top_10pct": {
+        "value": 0.506436928400758,
+        "low": 0.5029618982065113,
+        "high": 0.5096646073923093
+      },
+      "brier": {
+        "value": 0.06563446329787978,
+        "low": 0.06523566985058656,
+        "high": 0.06610501540344095
+      },
+      "mean_predicted": {
+        "value": 0.05157774648825218,
+        "low": 0.05128749707991988,
+        "high": 0.05187392825563399
+      },
+      "churn_rate": {
+        "value": 0.08994191315811156,
+        "low": 0.0894195108715794,
+        "high": 0.09054684027662609
+      }
+    },
+    "logistic_regression": {
+      "roc_auc": {
+        "value": 0.7817053803747113,
+        "low": 0.7794906493031603,
+        "high": 0.783692988742164
+      },
+      "pr_auc": {
+        "value": 0.4710165619336731,
+        "low": 0.46711713110126185,
+        "high": 0.47471025365958086
+      },
+      "recall_top_10pct": {
+        "value": 0.5590976754837971,
+        "low": 0.5560737741879981,
+        "high": 0.5618786088930747
+      },
+      "precision_top_10pct": {
+        "value": 0.5028631457526571,
+        "low": 0.4992692082069759,
+        "high": 0.5063206810221379
+      },
+      "brier": {
+        "value": 0.06523648365061008,
+        "low": 0.06483872172908209,
+        "high": 0.06569185650770921
+      },
+      "mean_predicted": {
+        "value": 0.04656962059897833,
+        "low": 0.04633455053522841,
+        "high": 0.04682072462154307
+      },
+      "churn_rate": {
+        "value": 0.08994191315811156,
+        "low": 0.0894195108715794,
+        "high": 0.09054684027662609
+      }
+    },
+    "app_settings": {
+      "roc_auc": {
+        "value": 0.8267593132994169,
+        "low": 0.8250075748035857,
+        "high": 0.8285412760480285
+      },
+      "pr_auc": {
+        "value": 0.4835745815085621,
+        "low": 0.4798851258632779,
+        "high": 0.4870126676065436
+      },
+      "recall_top_10pct": {
+        "value": 0.5805743221751466,
+        "low": 0.5774975492633974,
+        "high": 0.58336474261019
+      },
+      "precision_top_10pct": {
+        "value": 0.5221796526690652,
+        "low": 0.5185240100204372,
+        "high": 0.5259002969353034
+      },
+      "brier": {
+        "value": 0.06443998917787082,
+        "low": 0.06402203112703214,
+        "high": 0.0648742605738845
+      },
+      "mean_predicted": {
+        "value": 0.04968127506618476,
+        "low": 0.04942598842145862,
+        "high": 0.04994230536273347
+      },
+      "churn_rate": {
+        "value": 0.08994191315811156,
+        "low": 0.0894195108715794,
+        "high": 0.09054684027662609
+      }
+    }
+  },
+  "differences": {
+    "xgboost - logistic_regression": {
+      "roc_auc": {
+        "value": 0.05253098968612635,
+        "low": 0.05127929091061728,
+        "high": 0.053876807473646524
+      },
+      "pr_auc": {
+        "value": 0.001287692092875603,
+        "low": -0.0005992368558797506,
+        "high": 0.0030943227158748863
+      },
+      "recall_top_10pct": {
+        "value": 0.003973434100538187,
+        "low": 0.002137019544866903,
+        "high": 0.0057117787952664055
+      },
+      "precision_top_10pct": {
+        "value": 0.0035737826481009316,
+        "low": 0.0019142427603467266,
+        "high": 0.005135891995777411
+      },
+      "brier": {
+        "value": 0.0003979796472697028,
+        "low": 0.00026218601937216986,
+        "high": 0.0005436190451258107
+      },
+      "mean_predicted": {
+        "value": 0.005008125889273851,
+        "low": 0.004866530147140056,
+        "high": 0.005168392123248498
+      },
+      "churn_rate": {
+        "value": 0.0,
+        "low": 0.0,
+        "high": 0.0
+      }
+    },
+    "xgboost - app_settings": {
+      "roc_auc": {
+        "value": 0.007477056761420742,
+        "low": 0.0066716146137267476,
+        "high": 0.008258576366915404
+      },
+      "pr_auc": {
+        "value": -0.011270327482013398,
+        "low": -0.012512233545812922,
+        "high": -0.010041640857111104
+      },
+      "recall_top_10pct": {
+        "value": -0.017503212590811335,
+        "low": -0.019052747944434806,
+        "high": -0.016098787476442396
+      },
+      "precision_top_10pct": {
+        "value": -0.01574272426830714,
+        "low": -0.017159917801606896,
+        "high": -0.014464849115220658
+      },
+      "brier": {
+        "value": 0.001194474120008962,
+        "low": 0.001105052543374937,
+        "high": 0.0012808956542557123
+      },
+      "mean_predicted": {
+        "value": 0.0018964714220674195,
+        "low": 0.001808986427439608,
+        "high": 0.0019923653504036135
+      },
+      "churn_rate": {
+        "value": 0.0,
+        "low": 0.0,
+        "high": 0.0
+      }
+    }
+  },
+  "bootstrap_rounds": 1000,
+  "calibration": {
+    "xgboost": {
+      "expected_calibration_error": 0.03836416980572074,
+      "slope": 0.6773685812950134,
+      "intercept": 0.09398622065782547,
+      "tenths": [
+        {
+          "bin": 0,
+          "customers": 97096,
+          "predicted": 0.0018476166296750307,
+          "actual": 0.015201450111230122
+        },
+        {
+          "bin": 1,
+          "customers": 97096,
+          "predicted": 0.003025374375283718,
+          "actual": 0.021082227898162643
+        },
+        {
+          "bin": 2,
+          "customers": 97096,
+          "predicted": 0.004525373224169016,
+          "actual": 0.032483315481585236
+        },
+        {
+          "bin": 3,
+          "customers": 97096,
+          "predicted": 0.006083078216761351,
+          "actual": 0.028734448380983768
+        },
+        {
+          "bin": 4,
+          "customers": 97096,
+          "predicted": 0.00825974065810442,
+          "actual": 0.028930131004366814
+        },
+        {
+          "bin": 5,
+          "customers": 97096,
+          "predicted": 0.011069213971495628,
+          "actual": 0.03875545851528384
+        },
+        {
+          "bin": 6,
+          "customers": 97096,
+          "predicted": 0.014119812287390232,
+          "actual": 0.040228227733377274
+        },
+        {
+          "bin": 7,
+          "customers": 97096,
+          "predicted": 0.01988898031413555,
+          "actual": 0.05028013512400099
+        },
+        {
+          "bin": 8,
+          "customers": 97096,
+          "predicted": 0.04818752408027649,
+          "actual": 0.13728680893136688
+        },
+        {
+          "bin": 9,
+          "customers": 97096,
+          "predicted": 0.3987707197666168,
+          "actual": 0.506436928400758
+        }
+      ]
+    },
+    "logistic_regression": {
+      "expected_calibration_error": 0.04337229261960863,
+      "slope": 0.8216952681541443,
+      "intercept": 0.5460036396980286,
+      "tenths": [
+        {
+          "bin": 0,
+          "customers": 97096,
+          "predicted": 0.005786835681647062,
+          "actual": 0.07370025541731894
+        },
+        {
+          "bin": 1,
+          "customers": 97096,
+          "predicted": 0.007002760656177998,
+          "actual": 0.03903353382219659
+        },
+        {
+          "bin": 2,
+          "customers": 97096,
+          "predicted": 0.0077608139254152775,
+          "actual": 0.02352311114773008
+        },
+        {
+          "bin": 3,
+          "customers": 97096,
+          "predicted": 0.008298101834952831,
+          "actual": 0.02190615473345967
+        },
+        {
+          "bin": 4,
+          "customers": 97096,
+          "predicted": 0.009191589429974556,
+          "actual": 0.02734407184642004
+        },
+        {
+          "bin": 5,
+          "customers": 97096,
+          "predicted": 0.010729381814599037,
+          "actual": 0.02580950811567933
+        },
+        {
+          "bin": 6,
+          "customers": 97096,
+          "predicted": 0.012597623281180859,
+          "actual": 0.030588283760402075
+        },
+        {
+          "bin": 7,
+          "customers": 97096,
+          "predicted": 0.017654679715633392,
+          "actual": 0.034460739886298095
+        },
+        {
+          "bin": 8,
+          "customers": 97096,
+          "predicted": 0.05356083810329437,
+          "actual": 0.12019032709895361
+        },
+        {
+          "bin": 9,
+          "customers": 97096,
+          "predicted": 0.33311358094215393,
+          "actual": 0.5028631457526571
+        }
+      ]
+    },
+    "app_settings": {
+      "expected_calibration_error": 0.040260639077462544,
+      "slope": 0.8527289032936096,
+      "intercept": 0.5615290403366089,
+      "tenths": [
+        {
+          "bin": 0,
+          "customers": 97096,
+          "predicted": 0.006951535120606422,
+          "actual": 0.023656999258465847
+        },
+        {
+          "bin": 1,
+          "customers": 97096,
+          "predicted": 0.007227014284580946,
+          "actual": 0.020031721183158935
+        },
+        {
+          "bin": 2,
+          "customers": 97096,
+          "predicted": 0.007979407906532288,
+          "actual": 0.0297231605833402
+        },
+        {
+          "bin": 3,
+          "customers": 97096,
+          "predicted": 0.008671371266245842,
+          "actual": 0.03607769630056851
+        },
+        {
+          "bin": 4,
+          "customers": 97096,
+          "predicted": 0.010160942561924458,
+          "actual": 0.03857007497734201
+        },
+        {
+          "bin": 5,
+          "customers": 97096,
+          "predicted": 0.014600190334022045,
+          "actual": 0.02998063771937052
+        },
+        {
+          "bin": 6,
+          "customers": 97096,
+          "predicted": 0.015391227789223194,
+          "actual": 0.031051742605256654
+        },
+        {
+          "bin": 7,
+          "customers": 97096,
+          "predicted": 0.018211429938673973,
+          "actual": 0.05925063854329735
+        },
+        {
+          "bin": 8,
+          "customers": 97096,
+          "predicted": 0.05113622173666954,
+          "actual": 0.10891282854082557
+        },
+        {
+          "bin": 9,
+          "customers": 97096,
+          "predicted": 0.3564833998680115,
+          "actual": 0.52216363186949
+        }
+      ]
+    }
+  },
+  "segments": [
+    {
+      "group": "Auto-renew on, not cancelled",
+      "customers": 841249,
+      "churned": 30441,
+      "churn_rate": 0.036185481349754946,
+      "mean_predicted": 0.015029449947178364,
+      "missed": 28948,
+      "roc_auc": 0.6282642375290256
+    },
+    {
+      "group": "Auto-renew on, last action was a cancellation",
+      "customers": 12913,
+      "churned": 8242,
+      "churn_rate": 0.6382715093316812,
+      "mean_predicted": 0.8127144575119019,
+      "missed": 68,
+      "roc_auc": 0.6194986584111509
+    },
+    {
+      "group": "Auto-renew off",
+      "customers": 114274,
+      "churned": 47267,
+      "churn_rate": 0.41362864693631096,
+      "mean_predicted": 0.2140609622001648,
+      "missed": 9141,
+      "roc_auc": 0.7203524738938798
+    },
+    {
+      "group": "No payment on file before the cutoff",
+      "customers": 2524,
+      "churned": 1380,
+      "churn_rate": 0.5467511885895404,
+      "mean_predicted": 0.9826602935791016,
+      "missed": 0,
+      "roc_auc": 0.3263837159217594
+    },
+    {
+      "group": "Already paid past the scored month",
+      "customers": 85465,
+      "churned": 14225,
+      "churn_rate": 0.16644240332299773,
+      "mean_predicted": 0.02974690869450569,
+      "missed": 10640,
+      "roc_auc": 0.5283897708579824
+    },
+    {
+      "group": "Membership already over at the cutoff",
+      "customers": 20797,
+      "churned": 9100,
+      "churn_rate": 0.43756311006395154,
+      "mean_predicted": 0.5636167526245117,
+      "missed": 735,
+      "roc_auc": 0.8564596163006012
+    },
+    {
+      "group": "Last plan longer than 31 days",
+      "customers": 23656,
+      "churned": 19564,
+      "churn_rate": 0.8270206290158945,
+      "mean_predicted": 0.2839765250682831,
+      "missed": 1570,
+      "roc_auc": 0.5630887574440496
+    },
+    {
+      "group": "Last plan shorter than 28 days",
+      "customers": 2398,
+      "churned": 2189,
+      "churn_rate": 0.9128440366972477,
+      "mean_predicted": 0.8330586552619934,
+      "missed": 35,
+      "roc_auc": 0.8306014631662008
+    },
+    {
+      "group": "First payment less than 90 days ago",
+      "customers": 80814,
+      "churned": 10482,
+      "churn_rate": 0.12970524909050413,
+      "mean_predicted": 0.09867047518491745,
+      "missed": 1845,
+      "roc_auc": 0.8982347900794404
+    },
+    {
+      "group": "Lapsed 30 days or more before",
+      "customers": 302377,
+      "churned": 26621,
+      "churn_rate": 0.08803910350324264,
+      "mean_predicted": 0.05614275485277176,
+      "missed": 10544,
+      "roc_auc": 0.8403562466442026
+    }
+  ],
+  "features_unchanged_without_later_payments": true,
+  "label_check": {
+    "churned_but_paid_in_the_month": 39699,
+    "churned_but_already_paid_past_the_month": 14225,
+    "churned_and_either": 46118
+  },
+  "extra_without_customers_who_paid_ahead": {
+    "customers": 885495,
+    "roc_auc": {
+      "xgboost": {
+        "value": 0.866347595469216,
+        "low": 0.8647846502421113,
+        "high": 0.8679423573516759
+      },
+      "logistic_regression": {
+        "value": 0.8408722500890534,
+        "low": 0.8387088193839848,
+        "high": 0.8426975588861617
+      },
+      "app_settings": {
+        "value": 0.8556756435175307,
+        "low": 0.8539113798331971,
+        "high": 0.8573204867607699
+      }
+    },
+    "roc_auc_difference": {
+      "value": 0.025475345380162606,
+      "low": 0.024229149537351675,
+      "high": 0.026632229945885183
+    }
+  },
+  "best_single_features_roc_auc": {
+    "auto_renew_share": 0.7456429278480403,
+    "last_is_auto_renew": 0.7327071679441497,
+    "months_bought": 0.71851626252435,
+    "last_plan_list_price": 0.7071323940569992,
+    "mean_paid": 0.7037243142451076,
+    "last_actual_amount_paid": 0.7015665230152172,
+    "payments_6m": 0.6968455790128982,
+    "payments_12m": 0.691270283655595,
+    "payments_3m": 0.6790510691431427,
+    "payment_method_id=41": 0.675850913802691
+  },
+  "share_of_gain": {
+    "months_bought": 0.49161872096658243,
+    "last_is_auto_renew": 0.13101371587928,
+    "paid_3m": 0.054028926770368836,
+    "months_between_last_payments": 0.05347774157404019,
+    "last_days_late": 0.03268727420737374,
+    "expiry_moved_months": 0.030250208073070228,
+    "auto_renew_share": 0.025142073884960734,
+    "last_plan_list_price": 0.024123835378145064,
+    "last_is_cancel": 0.02082103393692151,
+    "payments_3m": 0.01701573458349794,
+    "days_to_expiry": 0.014696007149929698,
+    "previous_is_auto_renew": 0.011273269233755406
+  }
+}
