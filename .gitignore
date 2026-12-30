@@ -4,3 +4,8 @@ __pycache__/
 
 # private working notes
 brain/
+
+# KKBox competition files and anything derived from them: never commit
+data/kkbox/
+*.7z
+*.parquet
