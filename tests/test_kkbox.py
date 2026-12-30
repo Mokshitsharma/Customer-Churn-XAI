@@ -5,7 +5,7 @@ import pandas as pd
 import pytest
 from sklearn.metrics import average_precision_score, roc_auc_score
 
-from benchmarks.kkbox.data import cohort, days, features, labels, month_bounds, order
+from benchmarks.kkbox.data import broken_days, cohort, days, features, labels, month_bounds, months_between, order
 from benchmarks.kkbox.run import FINAL, TUNE, Ranked, compare, training_rows
 
 CUTOFF = month_bounds(201702)[0] - 1
@@ -37,6 +37,19 @@ def members():
 def test_dates():
     assert days([19700101, 20170228, 20160229]).tolist() == [0, 17225, 16860]
     assert month_bounds(201612) == (days(20161201), days(20161231))
+
+
+def test_a_short_february_is_still_one_month():
+    start, end = days([20170131, 20170205, 20161205, 20170228]), days([20170228, 20170305, 20170105, 20170331])
+    np.testing.assert_allclose(months_between(start, end), 1)
+    assert np.isnan(months_between([np.nan], [17225]))[0]
+
+
+def test_a_hole_in_the_payment_log_is_found():
+    due = np.repeat(np.arange(1, 11), 1000)
+    X = pd.DataFrame({"last_is_auto_renew": 1.0, "last_is_cancel": 0.0, "days_to_expiry": due})
+    churned = pd.Series((np.arange(10_000) % 100 < np.where(due == 5, 66, 1)).astype(int))
+    assert broken_days(X, churned) == [5]
 
 
 def test_nothing_after_the_cutoff_changes_the_features(members):

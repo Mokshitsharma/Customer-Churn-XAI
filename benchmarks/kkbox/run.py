@@ -9,13 +9,14 @@ from __future__ import annotations
 import json
 import sys
 import time
+import warnings
 
 import numpy as np
 import pandas as pd
 import xgboost as xgb
 from sklearn.linear_model import LogisticRegression
 
-from benchmarks.kkbox.data import DATA, ROOT, cohort, features, labels, month_bounds, prepare
+from benchmarks.kkbox.data import DATA, ROOT, broken_days, cohort, features, labels, month_bounds, prepare
 
 HERE = ROOT / "benchmarks" / "kkbox"
 SETTINGS, RESULTS = HERE / "settings.json", HERE / "results.json"
@@ -140,9 +141,13 @@ def training_rows(tx: pd.DataFrame, members: pd.DataFrame, plan: dict) -> tuple[
     for month in plan["train"]:
         users = cohort(tx, month)
         known = labels(tx, users, month, as_of)
-        X.append(features(tx, members, known.index.to_numpy(), month_bounds(month)[0] - 1))
-        y.append(known.to_numpy())
-        counts.append({"month": month, "customers": len(users), "used": len(known), "churned": int(known.sum())})
+        table = features(tx, members, known.index.to_numpy(), month_bounds(month)[0] - 1)
+        broken = broken_days(table, known)
+        keep = ~table["days_to_expiry"].isin(broken)
+        X.append(table[keep])
+        y.append(known[keep].to_numpy())
+        counts.append({"month": month, "customers": len(users), "outcome_known": len(known), "broken_expiry_days": broken,
+                       "used": int(keep.sum()), "churned": int(known[keep].sum())})
         say(counts[-1])
     return pd.concat(X, ignore_index=True), np.concatenate(y), counts
 
@@ -179,7 +184,7 @@ def tune() -> None:
         tried.append({**settings, "trees": model.best_iteration + 1, "roc_auc": model.best_score})
         say(tried[-1])
     linear = []
-    for c in (0.001, 0.1, 10.0):
+    for c in (0.0001, 0.001, 0.1):
         linear.append({"C": c, "roc_auc": auc(truth, Logistic(c).fit(X, y).predict(V))})
         say(linear[-1])
     best, line = max(tried, key=lambda t: t["roc_auc"]), max(linear, key=lambda t: t["roc_auc"])
@@ -251,6 +256,7 @@ def final() -> None:
 
 
 if __name__ == "__main__":
+    warnings.filterwarnings("ignore", category=FutureWarning)
     step = sys.argv[1] if len(sys.argv) == 2 else ""
     if step not in ("tune", "final"):
         sys.exit(__doc__)

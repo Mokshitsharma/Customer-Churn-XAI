@@ -33,6 +33,20 @@ def month_bounds(month: int) -> tuple[int, int]:
     return first, int(days(following * 100 + 1)) - 1
 
 
+def months_between(start, end) -> np.ndarray:
+    """Calendar months, so 31 January to 28 February is 1 and so is 5 February to 5 March. Days would say 28 for both."""
+    def position(day):
+        day = np.asarray(day, dtype="float64")
+        known = np.nan_to_num(day).astype("int64")
+        month = known.astype("datetime64[D]").astype("datetime64[M]")
+        first = month.astype("datetime64[D]").astype("int64")
+        final = (month + np.timedelta64(1, "M")).astype("datetime64[D]").astype("int64") - 1
+        within = np.where(known == final, 30, known - first)
+        return np.where(np.isnan(day), np.nan, month.astype("int64") + within / 31)
+
+    return position(end) - position(start)
+
+
 def order(tx: pd.DataFrame) -> pd.DataFrame:
     """Payments sorted as in Kaggle's WSDMChurnLabeller.scala, with dates as day numbers. Filters keep this order."""
     tx = tx.copy()
@@ -71,6 +85,18 @@ def labels(tx: pd.DataFrame, users: np.ndarray, month: int, as_of: int) -> pd.Se
     return (~(gap < CHURN_DAYS)).astype("int8")[known]
 
 
+def broken_days(X: pd.DataFrame, y: pd.Series) -> list[int]:
+    """Expiry days on which the payment log has a hole. Only for cleaning training rows.
+
+    On 5 December 2016 the log holds half the usual payments, so 66% of the auto-renewing customers due that day look
+    churned, not 1%. A day counts as broken when that rate is more than 5 times the month's middle day.
+    """
+    steady = (X["last_is_auto_renew"] == 1) & (X["last_is_cancel"] == 0) & X["days_to_expiry"].between(1, 31)
+    rate = y[steady].groupby(X.loc[steady, "days_to_expiry"]).agg(["mean", "size"])
+    rate = rate[rate["size"] >= 1000]
+    return [int(day) for day in rate.index[rate["mean"] > 5 * rate["mean"].median()]]
+
+
 def last_rows(t: pd.DataFrame) -> np.ndarray:
     return t.index[~t["u"].duplicated(keep="last")]
 
@@ -96,18 +122,20 @@ def features(tx: pd.DataFrame, members: pd.DataFrame, users: np.ndarray, cutoff:
     out["days_since_payment"] = cutoff - last["day"]
     out["days_to_expiry"] = last["expire"] - cutoff
     out["days_to_latest_expiry"] = group["expire"].max() - cutoff
-    out["days_bought"] = last["expire"] - last["day"]
-    out["expiry_moved"] = last["expire"] - previous["expire"]
-    out["days_between_last_payments"] = last["day"] - previous["day"]
+    earlier = previous.reindex(last.index)
+    out["months_bought"] = pd.Series(months_between(last["day"], last["expire"]), last.index)
+    out["expiry_moved_months"] = pd.Series(months_between(earlier["expire"], last["expire"]), last.index)
+    out["months_between_last_payments"] = pd.Series(months_between(earlier["day"], last["day"]), last.index)
 
     cancelled = t[t["is_cancel"] == 1]
     out["days_since_cancel"] = cutoff - cancelled.groupby("u")["day"].max()
     out["cancels"] = cancelled.groupby("u").size()
-    for window in (30, 90, 180, 365):
-        recent = t[t["day"] > cutoff - window].groupby("u")
-        out[f"payments_{window}d"] = recent.size()
-        out[f"cancels_{window}d"] = recent["is_cancel"].sum()
-        out[f"paid_{window}d"] = recent["actual_amount_paid"].sum()
+    next_month = np.datetime64(cutoff + 1, "D").astype("datetime64[M]")  # whole months: 30 days before 28 February has two month ends
+    for window in (1, 3, 6, 12):
+        recent = t[t["day"] >= (next_month - np.timedelta64(window, "M")).astype("datetime64[D]").astype("int64")].groupby("u")
+        out[f"payments_{window}m"] = recent.size()
+        out[f"cancels_{window}m"] = recent["is_cancel"].sum()
+        out[f"paid_{window}m"] = recent["actual_amount_paid"].sum()
     out["payments"] = group.size()
     counts = [c for c in out if c.startswith(("cancels", "payments", "paid"))]
     out[counts] = out[counts].fillna(0)
