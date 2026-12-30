@@ -1,0 +1,109 @@
+{
+  "xgboost": {
+    "max_depth": 8,
+    "min_child_weight": 5,
+    "learning_rate": 0.1,
+    "trees": 99
+  },
+  "logistic_regression": {
+    "C": 0.0001
+  },
+  "validation": {
+    "month": 201702,
+    "customers": 992931,
+    "churned": 63471,
+    "train": [
+      {
+        "month": 201610,
+        "customers": 944849,
+        "outcome_known": 941336,
+        "broken_expiry_days": [],
+        "used": 941336,
+        "churned": 42493
+      },
+      {
+        "month": 201611,
+        "customers": 1000052,
+        "outcome_known": 993690,
+        "broken_expiry_days": [],
+        "used": 993690,
+        "churned": 94121
+      },
+      {
+        "month": 201612,
+        "customers": 991108,
+        "outcome_known": 907780,
+        "broken_expiry_days": [
+          5
+        ],
+        "used": 876886,
+        "churned": 61994
+      }
+    ],
+    "xgboost_tried": [
+      {
+        "max_depth": 2,
+        "min_child_weight": 1,
+        "learning_rate": 0.05,
+        "trees": 150,
+        "roc_auc": 0.8451346085820636
+      },
+      {
+        "max_depth": 4,
+        "min_child_weight": 5,
+        "learning_rate": 0.1,
+        "trees": 216,
+        "roc_auc": 0.8539489917855486
+      },
+      {
+        "max_depth": 4,
+        "min_child_weight": 100,
+        "learning_rate": 0.1,
+        "trees": 216,
+        "roc_auc": 0.8523543999012454
+      },
+      {
+        "max_depth": 6,
+        "min_child_weight": 5,
+        "learning_rate": 0.1,
+        "trees": 205,
+        "roc_auc": 0.8550658227749116
+      },
+      {
+        "max_depth": 6,
+        "min_child_weight": 100,
+        "learning_rate": 0.1,
+        "trees": 287,
+        "roc_auc": 0.8552976069501522
+      },
+      {
+        "max_depth": 8,
+        "min_child_weight": 5,
+        "learning_rate": 0.1,
+        "trees": 99,
+        "roc_auc": 0.8562463796020001
+      },
+      {
+        "max_depth": 8,
+        "min_child_weight": 100,
+        "learning_rate": 0.1,
+        "trees": 246,
+        "roc_auc": 0.8556561749420244
+      }
+    ],
+    "logistic_regression_tried": [
+      {
+        "C": 0.0001,
+        "roc_auc": 0.8368100817231475
+      },
+      {
+        "C": 0.001,
+        "roc_auc": 0.8354589156360214
+      },
+      {
+        "C": 0.1,
+        "roc_auc": 0.8219731475983809
+      }
+    ]
+  }
+}
