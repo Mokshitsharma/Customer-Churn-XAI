@@ -1,0 +1,7 @@
+-r requirements.txt
+# training, plots and tests
+scikit-learn
+shap
+matplotlib
+pytest
+httpx

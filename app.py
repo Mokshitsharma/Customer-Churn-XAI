@@ -1,123 +1,94 @@
-# app.py
-
-import streamlit as st
 import pandas as pd
-import shap
-import matplotlib.pyplot as plt
+import plotly.graph_objects as go
+import streamlit as st
 
-from src.models.predict import (
-    load_model,
-    load_feature_columns,
-    predict_with_explanation,
-    align_features
-)
+from src.data import CHOICES, FEATURES, LABELS, RAW, clean
+from src.model import ChurnModel
 
-MODEL_PATH = "models/churn_model.pkl"
+st.set_page_config(page_title="Customer churn", page_icon="🔍", layout="wide")
 
 
 @st.cache_resource
-def load_artifacts():
-    model = load_model(MODEL_PATH)
-    feature_columns = load_feature_columns()
-    return model, feature_columns
+def get_model() -> ChurnModel:
+    return ChurnModel()
 
 
-def user_input():
-    return {
-        "gender": st.selectbox("Gender", ["Male", "Female"]),
-        "SeniorCitizen": st.selectbox("Senior Citizen", [0, 1]),
-        "Partner": st.selectbox("Partner", ["Yes", "No"]),
-        "Dependents": st.selectbox("Dependents", ["Yes", "No"]),
-        "tenure": st.slider("Tenure (months)", 0, 72, 1),
-        "PhoneService": st.selectbox("Phone Service", ["Yes", "No"]),
-        "MultipleLines": st.selectbox("Multiple Lines", ["No", "Yes", "No phone service"]),
-        "InternetService": st.selectbox("Internet Service", ["DSL", "Fiber optic", "No"]),
-        "OnlineSecurity": st.selectbox("Online Security", ["Yes", "No"]),
-        "OnlineBackup": st.selectbox("Online Backup", ["Yes", "No"]),
-        "DeviceProtection": st.selectbox("Device Protection", ["Yes", "No"]),
-        "TechSupport": st.selectbox("Tech Support", ["Yes", "No"]),
-        "StreamingTV": st.selectbox("Streaming TV", ["Yes", "No"]),
-        "StreamingMovies": st.selectbox("Streaming Movies", ["Yes", "No"]),
-        "Contract": st.selectbox("Contract", ["Month-to-month", "One year", "Two year"]),
-        "PaperlessBilling": st.selectbox("Paperless Billing", ["Yes", "No"]),
-        "PaymentMethod": st.selectbox(
-            "Payment Method",
-            [
-                "Electronic check",
-                "Mailed check",
-                "Bank transfer (automatic)",
-                "Credit card (automatic)"
-            ]
-        ),
-        "MonthlyCharges": st.number_input("Monthly Charges", 0.0, 200.0, 50.0),
-        "TotalCharges": st.number_input("Total Charges", 0.0, 10000.0, 100.0),
-    }
+@st.cache_data
+def score_file(data) -> pd.DataFrame:
+    raw = pd.read_csv(data)
+    ranked = get_model().rank(clean(raw))
+    if "customerID" in raw:
+        ranked.insert(0, "customerID", raw["customerID"])
+    return ranked
 
 
-def main():
-    st.set_page_config(page_title="Customer Churn XAI", layout="wide")
+model = get_model()
+test = model.metrics["test"]
+st.title("Who will leave, why, and what could keep them")
+st.caption(f"XGBoost with TreeSHAP. ROC-AUC {test['roc_auc']:.2f} on {model.metrics['test_customers']:,} customers it had never seen.")
+one, many = st.tabs(["One customer", "Whole customer list"])
 
-    st.title("Customer Churn Prediction with Explainable AI")
+with one:
+    with st.expander("Customer details", expanded=True):
+        columns, entered = st.columns(4), {}
+        defaults = {"InternetService": "Fiber optic", "PaperlessBilling": "Yes", "PhoneService": "Yes"}
+        position = 0
+        for name in FEATURES:
+            box = columns[position % 4]
+            if name == "tenure":
+                entered[name] = box.slider(LABELS[name], 0, 72, 3)
+            elif name == "MonthlyCharges":
+                entered[name] = box.number_input(LABELS[name], 0.0, 500.0, 80.0, 5.0)
+            elif name == "TotalCharges":
+                entered[name] = entered["tenure"] * entered["MonthlyCharges"]
+                continue
+            elif name in ("MultipleLines",) and entered["PhoneService"] == "No":
+                entered[name] = "No phone service"
+                continue
+            elif "No internet service" in CHOICES[name] and entered["InternetService"] == "No":
+                entered[name] = "No internet service"
+                continue
+            else:
+                options = [o for o in CHOICES[name] if o not in ("No internet service", "No phone service")]
+                entered[name] = box.selectbox(LABELS[name], options, options.index(defaults[name]) if name in defaults else 0,
+                                              format_func=lambda v: {0: "No", 1: "Yes"}.get(v, v))
+            position += 1
 
-    model, feature_columns = load_artifacts()
+    customer = clean(pd.DataFrame([entered]))
+    risk = float(model.score(customer)[0])
+    left, middle, right = st.columns([1, 2, 2])
+    left.metric("Churn risk", f"{risk:.0%}")
+    left.write("**At risk**" if risk >= model.threshold else "Likely to stay")
+    left.caption(f"At risk from {model.threshold:.0%}. The average customer: {model.metrics['churn_rate']:.0%}.")
 
-    input_data = user_input()
+    reasons = model.reasons(customer)[::-1]
+    chart = go.Figure(go.Bar(
+        x=[r.effect for r in reasons], y=[f"{LABELS[r.feature]}: {r.value}" for r in reasons], orientation="h",
+        marker_color=["#dc2626" if r.effect > 0 else "#16a34a" for r in reasons],
+    ))
+    chart.update_layout(title="Why (red raises the risk, green lowers it)", height=300, margin={"l": 10, "r": 10, "t": 40, "b": 10}, xaxis_visible=False)
+    middle.plotly_chart(chart)
 
-    if st.button("Predict Churn"):
-        input_df = pd.DataFrame([input_data])
+    right.markdown("**What could lower it**")
+    offers = model.offers(customer)
+    for text, after in offers:
+        right.markdown(f"- {text}: {risk:.0%} → **{after:.0%}**")
+    right.caption("The model's estimate for this customer with that one thing changed. Test an offer on a small group before you roll it out." if offers
+                  else "No single offer changes this customer's risk by a point or more.")
 
-        result = predict_with_explanation(
-            model,
-            input_df,
-            feature_columns
-        )
-
-        # ===== Prediction =====
-        st.subheader("Prediction")
-        st.write("Churn:", "Yes" if result["prediction"] == 1 else "No")
-        st.write("Probability:", round(result["probability"], 4))
-
-        # ===== Reasons =====
-        st.subheader("Why this prediction? (Explainable AI)")
-        for reason in result["reasons"]:
-            st.write("•", reason)
-
-        # ===== Suggestions =====
-        st.subheader("How to Reduce Churn (Actionable Insights)")
-        if result["suggestions"]:
-            for suggestion in result["suggestions"]:
-                st.write("✅", suggestion)
-        else:
-            st.write("No major risk factors detected. Customer is stable.")
-
-        # ===== SHAP Visuals =====
-        st.subheader("SHAP Explanation (Visual)")
-
-        X = align_features(input_df, feature_columns)
-        explainer = shap.TreeExplainer(model)
-        shap_values = explainer.shap_values(X)
-
-        # ---- Waterfall Plot ----
-        fig_waterfall, ax = plt.subplots()
-        shap.plots._waterfall.waterfall_legacy(
-            explainer.expected_value,
-            shap_values[0],
-            X.iloc[0]
-        )
-        st.pyplot(fig_waterfall)
-        plt.close(fig_waterfall)
-
-        # ---- Feature Importance Bar ----
-        fig_bar, ax = plt.subplots()
-        shap.summary_plot(
-            shap_values,
-            X,
-            plot_type="bar",
-            show=False
-        )
-        st.pyplot(fig_bar)
-        plt.close(fig_bar)
-
-
-if __name__ == "__main__":
-    main()
+with many:
+    upload = st.file_uploader("Customer list (CSV with the Telco columns)", type="csv")
+    st.caption("Without a file, this shows the public Telco dataset, which includes customers the model learned from.")
+    try:
+        ranked = score_file(upload or RAW)
+    except ValueError as error:
+        st.error(str(error))
+        st.stop()
+    a, b, c = st.columns(3)
+    a.metric("Customers", f"{len(ranked):,}")
+    b.metric("At risk", f"{int(ranked['at_risk'].sum()):,}")
+    c.metric("Monthly revenue at risk", f"{ranked['monthly_revenue_at_risk'].sum():,.0f}")
+    st.dataframe(ranked, hide_index=True, column_config={
+        "churn_risk": st.column_config.ProgressColumn("Churn risk", min_value=0, max_value=1), "main_reason": "Main reason",
+        "at_risk": "At risk", "monthly_revenue_at_risk": "Monthly revenue at risk"})
+    st.download_button("Download the ranked list", ranked.to_csv(index=False), "churn-risk.csv", "text/csv")

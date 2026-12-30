@@ -10,151 +10,68 @@
 </div>
 
 <!-- headline -->
-- **ROC-AUC 0.84** and **79.9% accuracy** on held-out customers (7,043-customer Telco dataset)
-- Every prediction explained with SHAP and turned into a retention action
+- **ROC-AUC 0.85** and **80.1% accuracy** on 1,409 customers the model had never seen
+- Finds **74%** of the customers who leave, and explains each score with SHAP
+- Tries real offers on the model, so every suggestion shows the risk before and after
 
 [**Live demo**](https://customer-churn-explanation.streamlit.app/) · [**Research notes**](docs/RESEARCH_NOTES.md)
 <!-- /headline -->
 
-## ✨ Highlights
-
-- XGBoost scores each customer's churn risk
-- SHAP TreeExplainer finds each customer's reasons
-- Reasons become plain-language retention actions
-- [Live demo](https://customer-churn-explanation.streamlit.app/)
-
-<!-- body -->
-## 🚀 Overview
-This project predicts customer churn using machine learning and explains predictions using SHAP. It goes beyond prediction by providing **human-readable reasons and actionable business suggestions** to reduce churn.
-
----
-
 ## 🎯 Problem Statement
-Telecom companies face high customer churn, leading to revenue loss. Traditional ML models predict churn but fail to explain:
-- Why a customer is likely to churn
-- What actions can prevent churn
 
----
+Telecom companies lose customers every month. A churn score alone does not help the person who has to call the customer:
+they need to know why the customer may leave, and which offer is worth making.
 
 ## 💡 Solution
-Built an **Explainable + Actionable AI system** that:
-- Predicts churn using XGBoost
-- Explains predictions using SHAP
-- Converts explanations into **human-readable insights**
-- Provides **business recommendations to reduce churn**
-- Deploys via interactive Streamlit dashboard
 
----
+- **Score**: XGBoost gives each customer a churn probability.
+- **Explain**: TreeSHAP splits the score into the effect of contract, tenure, price and services. The effects add up
+  exactly to the score.
+- **Act**: contract, security, support, payment and price offers are tried on the model for that customer, and the ones
+  that lower the risk most are shown with the new risk.
+- **Prioritise**: upload a whole customer list and get it ranked by monthly revenue at risk.
 
-## 📊 Dataset
-- Source: Kaggle Telco Customer Churn Dataset
-- Rows: ~7,000 customers
-- Features:
-  - Demographics (gender, senior citizen)
-  - Account info (tenure, contract)
-  - Services (internet, security, support)
-  - Billing (charges, payment method)
-- Target: `Churn (Yes/No)`
+## 📈 Results
 
----
+Telco Customer Churn dataset (7,043 customers, 26.5% left), stratified 80/20 split. Settings and threshold were chosen by
+5-fold cross-validation on the training part only.
 
-## 🧠 Model & Explainability
-- Model: XGBoost Classifier
-- Explainability: SHAP (TreeExplainer)
-- Outputs:
-  - Global feature importance
-  - Local explanations per customer
-  - Natural language reasoning
-  - Actionable suggestions
+| Measure | Test result |
+|---|---|
+| ROC-AUC | **0.846** (0.849 in cross-validation) |
+| Accuracy | **80.1%** |
+| Customers who left and were found | **74%** |
+| Precision of the "at risk" flag | 57%, more than twice the 26.5% base rate |
 
----
+![What drives churn](reports/shap_outputs/summary_plot.png)
 
-## 📈 Project Metrics
-- Accuracy: 79.9% on a stratified 20% test split (79.5% in 5-fold cross-validation)
-- ROC-AUC: 0.837 on the test split (0.839 in 5-fold cross-validation)
-- Handles class imbalance via stratified split
-- Real-time inference with explanations
+## ⚙️ Architecture
 
----
+```
+main.py       train: cross-validation -> model -> metrics.json and SHAP plots
+src/data.py   checks and encodes the customer table (one row encodes like the whole table)
+src/model.py  score, reasons, offers, ranked list
+app.py        Streamlit: one customer, or a whole list
+api.py        FastAPI: POST /predict
+```
 
-## 🛠️ Tech Stack
-- Python
-- Pandas, NumPy
-- Scikit-learn
-- XGBoost
-- SHAP
-- Streamlit
-- Matplotlib
+**Tech stack:** Python, XGBoost, SHAP, scikit-learn, pandas, Streamlit, Plotly, FastAPI, Docker, pytest.
 
----
+## ▶️ Run
 
-## 📁 Folder Structure
-customer-churn-xai/
-│
-├── data/
-│ ├── raw/
-│ └── processed/
-│
-├── src/
-│ ├── data/
-│ ├── models/
-│ ├── explainability/
-│ └── utils/
-│
-├── models/
-│ ├── churn_model.pkl
-│ └── feature_columns.pkl
-│
-├── reports/
-│ └── shap_outputs/
-│
-├── app.py
-├── main.py
-└── requirements.txt
-
----
-
-## ⚙️ System Architecture
-1. Data Ingestion → Load raw dataset  
-2. Preprocessing → Clean + encode features  
-3. Model Training → XGBoost classifier  
-4. Explainability → SHAP values generation  
-5. Interpretation Layer → Convert SHAP → human insights  
-6. UI Layer → Streamlit dashboard  
-
----
-
-## 🤖 Why This Tech Stack
-- XGBoost → best for tabular data  
-- SHAP → industry-standard explainability  
-- Streamlit → fast deployment  
-- Sklearn → reliable preprocessing pipeline  
-
----
-
-## 🔥 Key Features
-- Predict churn probability
-- Explain predictions (why)
-- Suggest actions (what to do)
-- Interactive UI
-- Per-customer analysis
-
----
-
-## 💪 Why This Project is Strong
-- Combines ML + Explainability + Business impact
-- Moves beyond prediction → decision-making
-- Production-ready architecture
-- Real-world use case (telecom churn)
-- Demonstrates end-to-end ML pipeline
-
----
-
-## ▶️ Run Project
 ```bash
 pip install -r requirements.txt
+streamlit run app.py          # dashboard
+uvicorn api:app               # REST API, docs at /docs
+```
+
+The trained model is in the repo. To train it again or run the 12 tests:
+
+```bash
+pip install -r requirements-dev.txt
 python main.py
-streamlit run app.py
+pytest
+```
 
 ---
 

@@ -1,0 +1,29 @@
+{
+  "customers": 7043,
+  "test_customers": 1409,
+  "churn_rate": 0.2654,
+  "threshold": 0.35,
+  "settings": {
+    "max_depth": 2,
+    "n_estimators": 150,
+    "min_child_weight": 1
+  },
+  "cv_roc_auc": 0.8494,
+  "test": {
+    "roc_auc": 0.8463,
+    "accuracy": 0.8013,
+    "brier": 0.1353,
+    "recall": 0.7353,
+    "precision": 0.5682,
+    "f1": 0.641
+  },
+  "logistic_regression": {
+    "roc_auc": 0.8417,
+    "accuracy": 0.8077,
+    "brier": 0.1382,
+    "recall": 0.7086,
+    "precision": 0.5441,
+    "f1": 0.6156
+  },
+  "always_stays_accuracy": 0.7346
+}

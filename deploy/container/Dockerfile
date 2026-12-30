@@ -1,5 +1,5 @@
 # Customer Churn with explainable AI (Streamlit) container image (Render, Google Cloud Run or Hugging Face Spaces).
-# Build context is the repo root, staged by E:\Career\deploy\deploy_hf.py.
+# Build from the repo root: docker build -f deploy/container/Dockerfile -t churn .
 FROM python:3.11-slim
 
 RUN apt-get update && apt-get install -y --no-install-recommends libgomp1 \
@@ -8,7 +8,7 @@ RUN useradd -m -u 1000 user
 WORKDIR /app
 
 COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt streamlit
+RUN pip install --no-cache-dir -r requirements.txt
 
 COPY --chown=user . .
 RUN chown -R user /app
