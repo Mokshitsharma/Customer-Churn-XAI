@@ -17,6 +17,14 @@
 [**Live demo**](https://customer-churn-explanation.streamlit.app/) · [**Research notes**](docs/RESEARCH_NOTES.md)
 <!-- /headline -->
 
+## Tested on real data
+
+970,960 real customers of the music service KKBox, tested on a later month. **ROC-AUC 0.834** (95% interval 0.833 to 0.836),
+against 0.782 for logistic regression. In the riskiest 10% of customers the two are about equal. This is a separate benchmark;
+the demo uses the Telco model.
+
+[Full report](docs/REAL_DATA_EVAL.md)
+
 ## 🎯 Problem Statement
 
 Telecom companies lose customers every month. A churn score alone does not help the person who has to call the customer:
